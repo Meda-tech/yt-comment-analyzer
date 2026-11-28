@@ -70,7 +70,15 @@ Claude calls use structured outputs (the reply must match the zod schema), `effo
 
 ## Download PDF
 
-When the AI report is ready, **Download PDF** in the top bar downloads a designed A4 report. It is not a print of the screen: the browser sends the finished report to `/api/pdf`, which builds a separate print document (`lib/pdf/template.ts`) and renders it with headless Chrome through Puppeteer (`lib/pdf/render.ts`), so Hindi text is shaped correctly.
+When the AI report is ready, **Download PDF** in the top bar downloads a designed A4 report, made **entirely in the browser**: nothing runs on the server, so it works the same on Vercel and takes a few seconds.
+
+How it works (`lib/pdf/document.ts`, `lib/client/pdf/`):
+
+1. **Lay out:** the report is built as blocks (headings, tables, quotes, charts) and placed onto real A4-sized pages off-screen. A block that doesn't fit moves to the next page, and tables continue with their header repeated, so no line or row is cut in half.
+2. **Capture:** each page is drawn with [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro), using the browser's own text rendering. That's why Hindi conjuncts (श्री, क्ष), Punjabi, Urdu and emoji come out right. PDF libraries that write vector text (jsPDF alone, pdfmake, react-pdf) don't fully shape Indic scripts.
+3. **Assemble:** [jsPDF](https://github.com/parallax/jsPDF) puts one page image per A4 page and saves the file.
+
+Trade-off: pages are images (about 2 MB for a typical report), so text in the PDF can't be selected or searched.
 
 The PDF contains:
 
@@ -85,17 +93,7 @@ The PDF contains:
 
 Only one short quote is shown under each of the top items in the sections that need them, never every comment.
 
-### One-time setup for PDFs
-
-Puppeteer needs its own headless Chrome. npm 11 blocks the download script by default, so run this once in the project folder:
-
-```bash
-npx puppeteer browsers install chrome-headless-shell
-```
-
-If it's missing, Download PDF shows that command as its error message.
-
-**On Vercel** nothing needs installing. There the PDF route uses [`@sparticuz/chromium`](https://github.com/Sparticuz/chromium), a Chromium build made for serverless functions, and `next.config.ts` ships its files with the `/api/pdf` function (about 75 MB). `.puppeteerrc.cjs` stops the Vercel build from downloading Puppeteer's own Chrome, which wouldn't be deployed anyway. The first PDF after a cold start takes a few extra seconds while Chromium unpacks.
+No setup is needed. The two libraries load only when someone clicks Download PDF, so they don't slow down the rest of the app.
 
 ## How the analysis works
 

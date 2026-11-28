@@ -13,7 +13,7 @@ import { SentimentDonut } from "./charts/SentimentDonut";
 import { TopicsChart } from "./charts/TopicsChart";
 import { CommentsTable } from "./CommentsTable";
 import { ModelSelect } from "./ModelSelect";
-import { downloadReportPdf } from "@/lib/client/download-pdf";
+import { makeReportPdf } from "@/lib/client/pdf/make-pdf";
 import { RankedList } from "./RankedList";
 import { StatCard, StatStrip } from "./StatCard";
 
@@ -27,18 +27,19 @@ export function ReportScreen() {
   const { fetched, report, analysis, warnings, retryAnalysis, reset } = useAnalysis();
   const comments = useMemo(() => new Map((fetched?.comments ?? []).map((c) => [c.id, c])), [fetched]);
 
-  const [pdfState, setPdfState] = useState<"idle" | "working">("idle");
+  // Progress message while a PDF is being made in the browser; null when idle.
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   async function downloadPdf(data: FetchResult, rep: Report) {
-    setPdfState("working");
+    setPdfProgress("Preparing PDF…");
     setPdfError(null);
     try {
-      await downloadReportPdf(data, rep);
+      await makeReportPdf(data, rep, setPdfProgress);
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
-      setPdfState("idle");
+      setPdfProgress(null);
     }
   }
 
@@ -53,7 +54,7 @@ export function ReportScreen() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur print:hidden">
-        <TopBar onNew={newAnalysis} onPdf={r ? () => void downloadPdf(fetched, r) : null} pdf={pdfState} />
+        <TopBar onNew={newAnalysis} onPdf={r ? () => void downloadPdf(fetched, r) : null} pdf={pdfProgress} />
         {pdfError && (
           <div role="alert" className="border-t border-line bg-danger-soft">
             <p className="mx-auto w-full max-w-4xl px-4 py-2.5 text-sm text-danger sm:px-6">
@@ -391,16 +392,17 @@ function TopBar({
 }: {
   onNew: () => void;
   onPdf: (() => void) | null;
-  pdf: "idle" | "working";
+  /** Progress message while the PDF is being made; null when idle. */
+  pdf: string | null;
 }) {
-  const working = pdf === "working";
+  const working = pdf !== null;
   return (
     <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
       <Link href="/" className="font-semibold tracking-tight text-ink">
         Comment Intelligence
       </Link>
       <div className="flex items-center gap-2">
-        {/* Builds a designed PDF on the server and downloads it as a file. */}
+        {/* Builds a designed PDF in the browser and downloads it as a file. */}
         <button
           type="button"
           onClick={onPdf ?? undefined}
@@ -410,7 +412,7 @@ function TopBar({
           className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper disabled:cursor-not-allowed disabled:text-faint"
         >
           {working ? (
-            "Preparing PDF…"
+            <span aria-live="polite">{pdf}</span>
           ) : (
             <>
               <span className="sm:hidden">PDF</span>
