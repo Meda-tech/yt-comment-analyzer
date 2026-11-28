@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Light theme only.
+ * One accent (deep teal) used for actions, focus and progress; everything
+ * else is ink on paper with soft grey rules.
+ */
+@theme {
+  --color-paper: #f7f8f6; /* page background */
+  --color-surface: #ffffff; /* cards, inputs, table */
+  --color-ink: #18211f; /* primary text */
+  --color-muted: #5a6663; /* secondary text (5.9:1 on paper) */
+  --color-faint: #8a9491; /* tertiary text, only at >=14px semibold */
+  --color-line: #e2e6e4; /* borders and dividers */
+  --color-line-strong: #c9d0cd;
+  --color-accent: #0b6e66; /* actions, focus, progress (6.0:1 on white) */
+  --color-accent-hover: #095a53;
+  --color-accent-soft: #e4f1ee; /* tinted backgrounds */
+  --color-danger: #b42318;
+  --color-danger-soft: #fdf0ee;
+
+  --font-sans: var(--font-instrument), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+/* Numbers that line up in tables and stats. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One consistent, visible keyboard focus ring everywhere. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Plain browser printing (Ctrl+P). The designed report is the Download PDF
+   button, which builds a separate A4 document on the server (lib/pdf/). */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  li,
+  figure,
+  blockquote,
+  tr {
+    break-inside: avoid;
+  }
 }
