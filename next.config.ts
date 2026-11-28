@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "yt3.ggpht.com" },
     ],
   },
+  // The PDF route reads @sparticuz/chromium's compressed browser files from disk
+  // at runtime, which file tracing can't see. Ship them with that function.
+  outputFileTracingIncludes: {
+    "/api/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

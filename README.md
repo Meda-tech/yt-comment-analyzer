@@ -95,6 +95,8 @@ npx puppeteer browsers install chrome-headless-shell
 
 If it's missing, Download PDF shows that command as its error message.
 
+**On Vercel** nothing needs installing. There the PDF route uses [`@sparticuz/chromium`](https://github.com/Sparticuz/chromium), a Chromium build made for serverless functions, and `next.config.ts` ships its files with the `/api/pdf` function (about 75 MB). `.puppeteerrc.cjs` stops the Vercel build from downloading Puppeteer's own Chrome, which wouldn't be deployed anyway. The first PDF after a cold start takes a few extra seconds while Chromium unpacks.
+
 ## How the analysis works
 
 1. **Fetch and clean** (`/api/fetch-comments`, streamed): comments are fetched, noise is removed, and each comment gets a weight: `1 + ln(1 + likes) + 0.5 × ln(1 + replies)`.

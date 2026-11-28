@@ -476,7 +476,7 @@ export function buildReportHtml(d: PdfRequest): string {
 <title>${esc(header)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=block" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Color+Emoji&display=block" rel="stylesheet" />
 <style>${css(headerCss)}</style>
 </head>
 <body>
@@ -508,7 +508,8 @@ function css(header: string) {
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; padding: 0; background: #fff; }
 body {
-  font-family: 'Instrument Sans', 'Noto Sans Devanagari', 'Nirmala UI', 'Segoe UI', sans-serif;
+  /* Serverless Chromium ships few fonts, so every script that shows up in comments is loaded from Google Fonts. */
+  font-family: 'Instrument Sans', 'Noto Sans Devanagari', 'Noto Sans Gurmukhi', 'Noto Naskh Arabic', 'Noto Color Emoji', 'Nirmala UI', 'Segoe UI', sans-serif;
   font-size: 9.5pt; line-height: 1.5; color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
